@@ -9,7 +9,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = Transformer(num_heads=4, num_layers=2, vocabulary_size=23, embedding_size=32, n_labels=3)
 model = model.to(device)
 
-weights = torch.load(project / "results/CFG/transformer_cfg.pt", map_location=device, weights_only=True)
+weights = torch.load("results/CFG/transformer_cfg.pt", map_location=device, weights_only=True)
 model.load_state_dict(weights)
 model.eval()
 
