@@ -24,7 +24,7 @@ training_parameters:
 hydra:
   sweep:
     dir: hydra_results/generation/CFG_${now:%m-%d_%H-%M-%S}/dropout_${label_dropout}
-    subdir: guidance_${training_parameters.guideance_single_run}
+    subdir: guidance_${training_parameters.guidance}
   sweeper:
     params:
-      training_parameters.guideance_single_run: ${training_parameters.guidance_sweep}
+      training_parameters.guidance: ${training_parameters.guidance_sweep}
