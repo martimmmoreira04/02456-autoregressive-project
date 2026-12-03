@@ -1,0 +1,13 @@
+model_layout:
+  embedding_size: 128
+  num_heads: 4
+  num_layers: 6
+training_parameters:
+  epochs: 60
+  batch_size: 32
+  seed: 42
+  lr: 0.003
+  label_dropout: 0.1
+  labels: 3
+  vocab_size: 23
+hardware: cuda
