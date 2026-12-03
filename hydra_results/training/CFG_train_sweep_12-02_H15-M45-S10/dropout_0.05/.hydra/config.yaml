@@ -1,0 +1,11 @@
+model_layout:
+  embedding_size: 32
+  num_heads: 4
+  num_layers: 2
+training_parameters:
+  epochs: 30
+  batch_size: 32
+  seed: 42
+  lr: 0.001
+  label_dropout: 0.05
+hardware: mps

@@ -1,0 +1,10 @@
+weights: hydra_results/training/CFG_train_12-03_H10-M17-S12/transformer_cfg.pt
+label_dropout: 0.1
+hardware: cuda
+training_parameters:
+  num_samples: 50
+  max_length: 127
+  temperature: 1.0
+  seed: 42
+  guidance: 4
+  guidance_sweep: 0,1,2,3,4

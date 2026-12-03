@@ -1,0 +1,11 @@
+weights_dir: hydra_results/training/CFG_train_sweep_12-02_H15-M45-S10
+weights: ${weights_dir}/dropout_${label_dropout}/transformer_cfg.pt
+label_dropout: 0.1
+hardware: mps
+training_parameters:
+  num_samples: 10
+  max_length: 127
+  temperature: 1.0
+  seed: 42
+  guideance_single_run: 2
+  guidance_sweep: 0,1,2,3,4
