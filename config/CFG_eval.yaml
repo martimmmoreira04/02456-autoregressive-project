@@ -1,0 +1,11 @@
+# PYTHONPATH=src uv run python scripts/CFG/CFG_eval.py
+
+samples_dir: hydra_results/generation/CFG_12-03_10-43-15/dropout_0.1
+
+weights: hydra_results/training/classifier_11-27_14-01-14/hid256_d0.3/adamW_005/weights/best.pt
+
+hardware: cuda
+
+hydra:
+  run:
+    dir: hydra_results/evaluation/CFG_${now:%m-%d_H%H-M%M-S%S}
