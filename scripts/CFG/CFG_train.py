@@ -26,7 +26,6 @@ from torch.utils.data import DataLoader
 @hydra.main(
     version_base=None,
     config_path="../../config",
-    config_name="CFG_train_sweep",
 )
 
 def main(cfg):
@@ -49,7 +48,13 @@ def main(cfg):
     val_loader = DataLoader(val_data, batch_size=cfg.training_parameters.batch_size, shuffle=True)
 
     # model 
-    transformer = Transformer(num_heads=cfg.model_layout.num_heads, num_layers=cfg.model_layout.num_layers, vocabulary_size=23, embedding_size=cfg.model_layout.embedding_size, n_labels=3)
+    transformer = Transformer(
+        num_heads=cfg.model_layout.num_heads,
+        num_layers=cfg.model_layout.num_layers,
+        vocabulary_size=cfg.training_parameters.vocab_size,
+        embedding_size=cfg.model_layout.embedding_size,
+        n_labels=cfg.training_parameters.labels,
+    )
     transformer = transformer.to(device) 
 
     loss_fn = nn.CrossEntropyLoss(ignore_index = -1)
