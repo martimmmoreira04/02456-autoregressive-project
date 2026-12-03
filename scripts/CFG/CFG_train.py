@@ -67,7 +67,7 @@ def main(cfg):
     val_losses = []
     train_losses = []
     null_label = cfg.training_parameters.labels # the id for the missing family label
-    label_drop_rate = cfg.training_parameters.label_dropout_single_run # drops 10% of labels during training , so it controls the prob of dropping a label
+    label_drop_rate = cfg.training_parameters.label_dropout # drops 10% of labels during training , so it controls the prob of dropping a label
 
     for epoch in range(num_epochs):
         
