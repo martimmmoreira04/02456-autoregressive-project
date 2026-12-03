@@ -81,7 +81,7 @@ def main(cfg):
 
     sequences = []
 
-    w = cfg.training_parameters.guideance_single_run
+    w = cfg.training_parameters.guidance
 
     for family_id in range(len(FAMILIES)):
         for _ in range(cfg.training_parameters.num_samples):

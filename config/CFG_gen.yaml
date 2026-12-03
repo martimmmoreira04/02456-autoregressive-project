@@ -11,14 +11,14 @@ label_dropout: 0.1
 # just so we can use the GPU's and not wait so much 
   # 'cuda' for nvidia GPU's 
   # 'mps' for apple 
-hardware: mps
+hardware: cuda
 
 training_parameters:
   num_samples: 50
-  max_length: 129
+  max_length: 127
   temperature: 1.0
   seed: 42
-  guideance_single_run: 1
+  guidance: 1
   guidance_sweep: "0,1,2,3,4"
 
 hydra:
