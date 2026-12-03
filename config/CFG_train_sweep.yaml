@@ -11,7 +11,7 @@ training_parameters:
   batch_size: 32
   seed: 42
   lr: 0.001
-  label_dropout_single_run: 0.1
+  label_dropout: 0.1
   label_dropout_sweep: "0.05,0.1,0.2"
   labels: 3
 
@@ -24,7 +24,7 @@ hardware: mps
 hydra:
   sweep:
     dir: hydra_results/training/CFG_train_sweep_${now:%m-%d_H%H-M%M-S%S}
-    subdir: dropout_${training_parameters.label_dropout_single_run}
+    subdir: dropout_${training_parameters.label_dropout}
   sweeper:
     params:
-      training_parameters.label_dropout_single_run: ${training_parameters.label_dropout_sweep} 
+      training_parameters.label_dropout: ${training_parameters.label_dropout_sweep} 

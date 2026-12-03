@@ -2,8 +2,7 @@
 # -m for sweeping, without -m for the signle run 
 # make sure the command is run from repository root!! either when done manually and when done on hpc. 
 
-weights_dir: hydra_results/training/CFG_train_sweep_12-02_H15-M45-S10
-weights: ${weights_dir}/dropout_${label_dropout}/transformer_cfg.pt
+weights: hydra_results/training/CFG_train_12-03_H10-M17-S12/transformer_cfg.pt
 
 label_dropout: 0.1
 
@@ -15,8 +14,8 @@ label_dropout: 0.1
 hardware: mps
 
 training_parameters:
-  num_samples: 10
-  max_length: 127
+  num_samples: 50
+  max_length: 129
   temperature: 1.0
   seed: 42
   guideance_single_run: 1
