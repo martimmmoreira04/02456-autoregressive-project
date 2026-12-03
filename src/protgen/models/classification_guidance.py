@@ -1,62 +1,38 @@
+#https://www.youtube.com/watch?v=PTzHj5UmP9Y Inspiration for family FamilyHead architecture
+
 import torch
 from torch import nn
-import torch.nn.functional as F
-import math
 
-class SinusoidPositionalEncoding(nn.Module): # https://medium.com/@uzbrainai/transformers-and-sequence-order-sinusoidal-vs-learned-positional-embeddings-b3802df5ce24
-    def __init__(
-              self, 
-              token_dim, 
-              max_len=129):
-        
+
+class FamilyHead(nn.Module):
+    def __init__(self, frozen_transformer, embedding_size, hidden_units, num_families=3, dropout=0.1):
         super().__init__()
-        pe = torch.zeros(max_len, token_dim)
-        position = torch.arange(0, max_len).unsqueeze(1).float()
-        div_term = torch.exp(torch.arange(0, token_dim, 2).float() * -(math.log(10000.0) / token_dim))
-        pe[:, 0::2] = torch.sin(position * div_term)
-        pe[:, 1::2] = torch.cos(position * div_term)
-        self.register_buffer("pe", pe.unsqueeze(0))
+
+        # gotta take the optimal transformer we found
+        frozen_transformer.eval()
+        for param in frozen_transformer.parameters():
+            param.requires_grad = False
+
+        self.frozen_transformer = frozen_transformer
+        self.head = nn.Sequential(
+                nn.Linear(embedding_size, hidden_units),
+                nn.GELU(),
+                nn.Dropout(dropout),
+                nn.Linear(hidden_units, num_families),
+            )
+
+    def train(self, mode=True):
+        super().train(mode)
+        self.frozen_transformer.eval()
+        return self
+
     def forward(self, x):
-            return x + self.pe[:, :x.size(1)]
+        self.frozen_transformer.eval()
 
-class FamilyClass(nn.Module):
-    def __init__(
-        self,
-        num_heads,
-        num_layers,
-        vocabulary_size,
-        embedding_size,
-        num_families = 3,
-        padding_idx= 0):
+        with torch.no_grad():
+            outputs = self.frozen_transformer(x, return_hidden=True)
 
-        super().__init__()
-        self.padding_idx = padding_idx
-        self.vocabulary_size = vocabulary_size
-        self.sinusoid_positional_encoding = SinusoidPositionalEncoding(token_dim=embedding_size)
-        self.embedding = nn.Embedding(vocabulary_size, embedding_size, padding_idx=padding_idx)
+            h = outputs[1]
 
-        encoder_layers = nn.TransformerEncoderLayer(d_model=embedding_size, nhead=num_heads, dim_feedforward=embedding_size * 4, batch_first=True,
-            norm_first = True, #before LN - but check this 
-            activation = "relu", #we need to test if this is the best activation function for our use case
-            ) 
-        self.encoder = nn.TransformerEncoder(encoder_layers, norm=nn.LayerNorm(embedding_size), num_layers=num_layers)
-        self.output_layer = nn.Linear(embedding_size, num_families)
-
-
-    def forward(self, x): # x: (B, T) token ids
-        T = x.size(1)
-        padding_mask = (x == self.padding_idx)
-        causal_mask = nn.Transformer.generate_square_subsequent_mask(T, device=x.device).isinf()
-
-        x = self.embedding(x)   #pe[:T]
-        x = self.sinusoid_positional_encoding(x)
-        x = self.encoder(x, mask=causal_mask, src_key_padding_mask=padding_mask, is_causal=True)
-
-        x = self.output_layer(x)
-        return x 
-
-if __name__ == "__main__":
-    clf = FamilyClass(num_heads=4, num_layers=2, vocabulary_size=23, embedding_size=64)
-    out = clf(torch.randint(1, 23, (8, 129)))
-    print(out.shape)
-    print(out.softmax(-1)[0, 0])
+        family_class = self.head(h)     #save scores for 3
+        return family_class
