@@ -1,0 +1,26 @@
+# PYTHONPATH=src uv run python scripts/CFG/CFG_train.py --config-name=CFG_train
+# make sure the command is run from repository root!! either when done manually and when done on hpc. 
+
+model_layout:
+  embedding_size: 128
+  num_heads: 4
+  num_layers: 6
+
+training_parameters:
+  epochs: 60
+  batch_size: 32
+  seed: 42
+  lr: 0.003
+  label_dropout: 0.1
+  labels: 3
+  vocab_size: 23
+
+# specify hardware!! 
+# just so we can use the GPU's and not wait so much 
+  # 'cuda' for nvidia GPU's 
+  # 'mps' for apple 
+hardware: cuda
+
+hydra:
+  run:
+    dir: hydra_results/training/CFG_train_${now:%m-%d_H%H-M%M-S%S}

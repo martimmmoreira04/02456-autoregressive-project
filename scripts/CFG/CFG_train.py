@@ -3,8 +3,6 @@ from hydra.core.hydra_config import HydraConfig
 
 
 
-
-import sys
 from pathlib import Path
 import pandas as pd
 
@@ -28,7 +26,6 @@ from torch.utils.data import DataLoader
 @hydra.main(
     version_base=None,
     config_path="../../config",
-    config_name="CFG_train_sweep",
 )
 
 def main(cfg):
@@ -51,7 +48,13 @@ def main(cfg):
     val_loader = DataLoader(val_data, batch_size=cfg.training_parameters.batch_size, shuffle=True)
 
     # model 
-    transformer = Transformer(num_heads=cfg.model_layout.num_heads, num_layers=cfg.model_layout.num_layers, vocabulary_size=23, embedding_size=cfg.model_layout.embedding_size, n_labels=3)
+    transformer = Transformer(
+        num_heads=cfg.model_layout.num_heads,
+        num_layers=cfg.model_layout.num_layers,
+        vocabulary_size=cfg.training_parameters.vocab_size,
+        embedding_size=cfg.model_layout.embedding_size,
+        n_labels=cfg.training_parameters.labels,
+    )
     transformer = transformer.to(device) 
 
     loss_fn = nn.CrossEntropyLoss(ignore_index = -1)
@@ -63,7 +66,7 @@ def main(cfg):
     num_epochs = cfg.training_parameters.epochs
     val_losses = []
     train_losses = []
-    null_label = 3 # the id for the missing family label
+    null_label = cfg.training_parameters.labels # the id for the missing family label
     label_drop_rate = cfg.training_parameters.label_dropout # drops 10% of labels during training , so it controls the prob of dropping a label
 
     for epoch in range(num_epochs):
