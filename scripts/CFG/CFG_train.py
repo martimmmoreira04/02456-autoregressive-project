@@ -3,8 +3,6 @@ from hydra.core.hydra_config import HydraConfig
 
 
 
-
-import sys
 from pathlib import Path
 import pandas as pd
 
@@ -63,8 +61,8 @@ def main(cfg):
     num_epochs = cfg.training_parameters.epochs
     val_losses = []
     train_losses = []
-    null_label = 3 # the id for the missing family label
-    label_drop_rate = cfg.training_parameters.label_dropout # drops 10% of labels during training , so it controls the prob of dropping a label
+    null_label = cfg.training_parameters.labels # the id for the missing family label
+    label_drop_rate = cfg.training_parameters.label_dropout_single_run # drops 10% of labels during training , so it controls the prob of dropping a label
 
     for epoch in range(num_epochs):
         
